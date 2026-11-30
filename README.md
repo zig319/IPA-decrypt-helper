@@ -1,2 +1,3 @@
-# ipas
-idk little hobby of mine probably a bunch of useless stuff
+# ipa decrypt wrapper
+This was built for windows
+
