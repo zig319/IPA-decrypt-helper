@@ -1,3 +1,4 @@
 # ipa decrypt wrapper
-This was built for windows
-go download ipa decrypt https://github.com/londek/ipadecrypt/releases
+This was built for windows.
+Ipa decrypt:
+https://github.com/londek/ipadecrypt/releases
