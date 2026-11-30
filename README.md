@@ -9,3 +9,5 @@ ipadecrypt.exe already set up with `ipadecrypt bootstrap`. The phone transfer ne
 the `paramiko` package; the app offers to install it for you the first time.
 
 Only use this on apps you are entitled to decrypt, and do not redistribute the results.
+
+You can download ipa decrypt [here](https://github.com/londek/ipadecrypt/releases).
