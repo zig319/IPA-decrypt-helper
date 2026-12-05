@@ -25,7 +25,7 @@ A small desktop app that puts a point-and-click front end on [ipadecrypt](https:
 | What | Why |
 | --- | --- |
 | Windows | The tested platform. Phone Link hand-off and the shortcut button are Windows-only. |
-| [Python 3.9+](https://www.python.org/downloads/) | Runs the app. Use the python.org installer so `tkinter` is included, and tick **Add python.exe to PATH**. |
+| [Python 3.9+](https://www.python.org/downloads/) | Runs the app from source, or builds the `.exe`. Use the python.org installer so `tkinter` is included, and tick **Add python.exe to PATH**. Not needed if you use the prebuilt `.exe`. |
 | [ipadecrypt](https://github.com/londek/ipadecrypt) | Does the actual decrypting. Tested with `0.9.0-rc.5`. Run `ipadecrypt bootstrap` once before using this app. |
 | A jailbroken iPhone | Required by `ipadecrypt` itself. It must be on, unlocked and reachable during each decrypt. |
 | `paramiko` (optional) | Only for SSH mode. The app offers to install it the first time you use SSH mode. |
@@ -46,6 +46,12 @@ The phone you set up with `ipadecrypt bootstrap` is the one that does the decryp
    ```
 4. The app looks for `ipadecrypt` on your `PATH`, in `%USERPROFILE%\go\bin`, and for any `ipadecrypt*.exe` in your Downloads folder. If it can't find it, use **Browse** next to the *ipadecrypt* box.
 
+### Option: use the prebuilt `.exe` (no Python needed)
+
+If you'd rather not install Python, download **`IPA Decrypt Helper.exe`** from the [Releases](../../releases) page and double-click it. You still need to set up `ipadecrypt` first (step 1 above). Everything else works the same as the Python version, and SSH support is built in.
+
+Windows or your antivirus may warn about the file, because unsigned programs packaged with PyInstaller are often flagged. If you don't want to trust a prebuilt file, [build it yourself](#building-the-exe-yourself) from the source in this repo.
+
 ## Usage
 
 1. Type an app name and press **Enter**.
@@ -56,7 +62,7 @@ The phone you set up with `ipadecrypt bootstrap` is the one that does the decryp
 
 ### Pin it to the taskbar
 
-Click **Create Desktop / Start menu shortcut**. Then open the Start menu, find *IPA Decrypt Helper*, right-click it and choose **Pin to taskbar**. Windows does not let programs pin themselves. Don't move the folder afterwards. If you do, click the button again. You can also create the shortcuts from a terminal with `python ipadecrypt_gui.py --install-shortcut`.
+Click **Create Desktop / Start menu shortcut**. Then open the Start menu, find *IPA Decrypt Helper*, right-click it and choose **Pin to taskbar**. Windows does not let programs pin themselves. Don't move the folder (or the `.exe`) afterwards. If you do, click the button again. You can also create the shortcuts from a terminal with `python ipadecrypt_gui.py --install-shortcut`, or `"IPA Decrypt Helper.exe" --install-shortcut` for the `.exe`.
 
 ### Phone Link mode
 
@@ -72,7 +78,7 @@ For a jailbroken iPhone with OpenSSH installed. Enter the phone's IP address, us
 
 - Preferences are saved to `~/.ipadecrypt_gui.json`: country, phone IP, user, port, mode, extra flags, `ipadecrypt` path and save folder.
 - **Your SSH password is never saved.** You re-enter it each time you start the app.
-- The generated app icon is written next to the script as `ipadecrypt_gui.ico`.
+- The generated app icon is written next to the script (or the `.exe`) as `ipadecrypt_gui.ico`.
 - `ipadecrypt` keeps its own configuration in `~/.ipadecrypt`.
 
 ## Troubleshooting
@@ -84,6 +90,7 @@ For a jailbroken iPhone with OpenSSH installed. Enter the phone's IP address, us
 | Decrypt fails right away | Check the phone is on, unlocked and jailbroken. Dopamine needs to be re-jailbroken after every reboot. Re-run `ipadecrypt bootstrap` if you changed phones or passwords. |
 | App is "not available to your Apple ID" | The Apple ID used in `bootstrap` must be able to download the app. Get the app once on that account first. |
 | SSH mode can't connect | Make sure OpenSSH is installed and running on the phone, you're on the same network, and the password is correct. |
+| Antivirus or SmartScreen blocks the `.exe` | This is common for unsigned PyInstaller programs. Build it yourself from source, or run the Python version instead. |
 | Icons don't appear | They load in the background and are purely cosmetic. A blocked connection to Apple's image servers can leave them blank. |
 | No `.ipa` appears | The log shows the exact `ipadecrypt` command that ran. Run it yourself in a terminal to see the full output. |
 
@@ -93,8 +100,25 @@ For a jailbroken iPhone with OpenSSH installed. Enter the phone's IP address, us
 - Decrypting is `ipadecrypt decrypt <App Store ID>`, run in your save folder, with the output captured into the log.
 - The optional phone transfer uses SFTP via `paramiko` over your local network.
 
+## Building the `.exe` yourself
+
+You need Windows and [Python 3.9+](https://www.python.org/downloads/) (with tkinter) on the build machine only.
+
+1. Put `build_exe.bat` and `ipadecrypt_gui.py` in the same folder.
+2. Double-click `build_exe.bat`. It installs PyInstaller and paramiko, creates the icon, and builds the app.
+3. Your program is at `dist\IPA Decrypt Helper.exe`. You can copy that single file anywhere.
+
+Or run the same steps by hand:
+
+```
+python -m pip install --upgrade pyinstaller paramiko
+python -c "import ipadecrypt_gui as g; g.ensure_icon()"
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name "IPA Decrypt Helper" --icon ipadecrypt_gui.ico --hidden-import paramiko ipadecrypt_gui.py
+```
+
 ## Known limitations
 
+- The `.exe` is built with PyInstaller and has had less testing than the Python version. If it misbehaves, try the Python version and open an issue.
 - Only tested on Windows. The window is built with `tkinter`, so it may run elsewhere, but Phone Link and shortcuts are Windows-only.
 - Preview videos aren't available from Apple's search data, so the video button opens the App Store page in your browser.
 - The output file name and options depend on your `ipadecrypt` version.
